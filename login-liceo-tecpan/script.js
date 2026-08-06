@@ -58,8 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if(!res.ok){
-        // si el servidor responde con 401/400 mostrar mensaje
-        const data = await res.json().catch(()=>({error:'Error del servidor'}));
+        if (res.status === 404) {
+          // Si no hay backend en el servidor local, usar el modo demo.
+          const email = payload.email; const password = payload.password;
+          if(email.endsWith('@liceotecpan.edu.gt') && password.length >= 6){
+            msg.style.color = '#86efac';
+            msg.textContent = 'Ingreso correcto (modo demo). Redirigiendo...';
+            setTimeout(()=>{ alert('Bienvenido al Liceo Tecpán — demo'); msg.textContent = ''; },800);
+            return;
+          }
+        }
+
+        const data = await res.json().catch(()=>({error: 'Error del servidor'}));
         msg.style.color = '#fecaca';
         msg.textContent = data.error || 'Credenciales inválidas.';
         return;
